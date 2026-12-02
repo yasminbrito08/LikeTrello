@@ -7,6 +7,9 @@ export function useBoards(projectId: string) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Controla quando a lista de quadros precisa ser atualizada
+  const [refresh, setRefresh] = useState(0);
+
   // Carrega os quadros ligados ao projeto
   useEffect(() => {
     let active = true;
@@ -14,7 +17,6 @@ export function useBoards(projectId: string) {
     async function loadBoards() {
       setLoading(true);
       setError("");
-      setBoards([]);
 
       try {
         const data = await getBoards(projectId);
@@ -38,7 +40,12 @@ export function useBoards(projectId: string) {
     return () => {
       active = false;
     };
-  }, [projectId]);
+  }, [projectId, refresh]);
 
-  return { boards, loading, error };
+  // Solicita uma nova busca dos quadros
+  function refreshBoards() {
+    setRefresh((previous) => previous + 1);
+  }
+
+  return { boards, loading, error, refreshBoards };
 }
