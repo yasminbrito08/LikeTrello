@@ -131,6 +131,13 @@ function Projects() {
             <Icon path={chevronLIcon} size={20} />
           </button>
           <h1 className="projetos__detalhe-titulo">{projeto.name}</h1>
+
+          {abaAtiva === "quadros" && (
+            <div
+              id="kanban-board-controls"
+              className="projetos__controles-quadros"
+            />
+          )}
         </header>
 
         <nav className="projetos__abas" aria-label="Seções do projeto">

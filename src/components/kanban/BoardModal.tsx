@@ -4,16 +4,18 @@ import Input from "../ui/input/Input";
 import Button from "../ui/button/Button";
 
 interface BoardModalProps {
+    title?: string;
+    initialName?: string;
     onClose: () => void;
     onSave: (name: string) => Promise<void>;
 }
 
-export default function BoardModal({ onClose, onSave }: BoardModalProps) {
-    const [name, setName] = useState("");
+export default function BoardModal({ title = "Novo Quadro", initialName = "", onClose, onSave }:BoardModalProps) {
+    const [name, setName] = useState(initialName);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
 
-    // Valida o nome e solicita a criação do quadro.
+    // Valida o nome e solicita o salvamento do quadro.
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
@@ -40,7 +42,7 @@ export default function BoardModal({ onClose, onSave }: BoardModalProps) {
             await onSave(trimmedName);
             onClose();
         } catch {
-            setError("Não foi possível criar o quadro.");
+            setError("Não foi possível salvar o quadro.");
         } finally {
             setSaving(false);
         }
@@ -49,7 +51,7 @@ export default function BoardModal({ onClose, onSave }: BoardModalProps) {
     return (
         <Modal
             aberto={true}
-            titulo="Novo Quadro"
+            titulo={title}
             aoFechar={() => {
                 if (!saving) onClose();
             }}
