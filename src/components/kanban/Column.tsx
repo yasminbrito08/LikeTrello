@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Column as ColumnType } from "../../types/column";
 import type { task } from "../../types/task";
 import { getTasksByColumn } from "../../services/taskService";
@@ -25,6 +25,8 @@ export default function Column({
     const [modalMode, setModalMode] = useState<"create" | "edit">("create");
     const [modalOpen, setModalOpen] = useState(false);
     const [showArchived, setShowArchived] = useState(false);
+    const [isColumnMenuOpen, setIsColumnMenuOpen] = useState(false);
+    const columnMenuRef = useRef<HTMLDivElement>(null);
 
     // Busca as tarefas da coluna
     async function refreshTasks() {
@@ -47,6 +49,24 @@ export default function Column({
     useEffect(() => {
         refreshTasks();
     }, [column.id, showArchived]);
+
+    // Fecha o menu da coluna ao clicar fora dele.
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (
+                columnMenuRef.current &&
+                !columnMenuRef.current.contains(event.target as Node)
+            ) {
+                setIsColumnMenuOpen(false);
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside);
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
 
     // Abre o modal para criar uma tarefa
     function openCreateModal() {
@@ -106,21 +126,43 @@ export default function Column({
                     </button>
                 )}
 
-                <button
-                    type="button"
-                    onClick={onEdit}
-                    className="kanban-column-edit"
-                >
-                    Editar
-                </button>
+                <div className="kanban-column-menu" ref={columnMenuRef}>
+    <button
+        type="button"
+        className="kanban-column-menu-toggle"
+        aria-label="Opções da coluna"
+        aria-expanded={isColumnMenuOpen}
+        onClick={() => setIsColumnMenuOpen(!isColumnMenuOpen)}
+    >
+        ⋮
+    </button>
 
-                <button
-                    type="button"
-                    onClick={onArchive}
-                    className="kanban-column-archive"
-                >
-                    Arquivar
-                </button>
+    {isColumnMenuOpen && (
+        <div className="kanban-column-menu-options">
+            <button
+                type="button"
+                className="kanban-column-edit"
+                onClick={() => {
+                    setIsColumnMenuOpen(false);
+                    onEdit();
+                }}
+            >
+                Editar
+            </button>
+
+            <button
+                type="button"
+                className="kanban-column-archive"
+                onClick={() => {
+                    setIsColumnMenuOpen(false);
+                    onArchive();
+                }}
+            >
+                Arquivar
+            </button>
+        </div>
+    )}
+</div>
             </div>
 
             <button
