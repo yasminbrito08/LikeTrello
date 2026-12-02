@@ -1,0 +1,43 @@
+.kanban-task-card {
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.kanban-task-card h4 {
+    margin: 0 0 10px;
+    color: #172b4d;
+    font-size: 15px;
+}
+
+.kanban-task-priority {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background-color: #e9efff;
+    color: #253858;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.kanban-task-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.kanban-task-actions button {
+    border: none;
+    border-radius: 5px;
+    padding: 6px 10px;
+    cursor: pointer;
+    background-color: #f0f2f5;
+    color: #172b4d;
+}
+
+.kanban-task-actions button:hover {
+    background-color: #dfe3e8;
+}

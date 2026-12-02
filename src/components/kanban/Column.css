@@ -1,40 +1,57 @@
-.kanban-columns {
+/* Estrutura principal de cada coluna do Kanban */
+.kanban-column {
     min-width: 280px;
     max-width: 280px;
     min-height: 400px;
     flex-shrink: 0;
-    padding: 10px;
+    padding: 16px;
     background-color: #f1f5f9;
-    border-radius: 0px;
+    border-radius: 10px;
     box-sizing: border-box;
 }
 
-.kanban-columns-header {
+/* Cabeçalho com nome, quantidade e ações */
+.kanban-column-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
-.kanban-columns-header h3 {
+.kanban-column-header h3 {
     margin: 0;
     font-size: 16px;
+    font-weight: 600;
+    color: #172b4d;
 }
 
-.kanban-columns-header span {
+.kanban-column-header span {
     background-color: #e2e8f0;
     padding: 4px 8px;
     border-radius: 6px;
-    font-size: 14px;
+    font-size: 13px;
 }
 
-.kanban-columns-tasks {
+/* Área onde ficam os cartões de tarefas */
+.kanban-column-tasks {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    margin-bottom: 16px;
 }
 
-.kanban-columns-archive {
+/* Botão de editar coluna */
+.kanban-column-edit {
+    background: transparent;
+    border: none;
+    color: #475569;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* Botão de arquivar coluna */
+.kanban-column-archive {
     background: transparent;
     border: none;
     color: #dc2626;
@@ -42,6 +59,22 @@
     cursor: pointer;
 }
 
-.kanban-columns-archive:hover {
+.kanban-column-edit:hover,
+.kanban-column-archive:hover {
     text-decoration: underline;
+}
+
+/* Botão de adicionar tarefa */
+.kanban-task-add {
+    background: transparent;
+    border: none;
+    color: #475569;
+    font-size: 22px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 0 6px;
+}
+
+.kanban-task-add:hover {
+    color: #172b4d;
 }
