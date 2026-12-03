@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useBoards } from "../../hooks/useBoards";
 import { useColumns } from "../../hooks/useColumns";
 import Column from "./Column";
@@ -7,7 +8,8 @@ import ColumnModal from "./ColumnModal";
 import BoardModal from "./BoardModal";
 import Button from "../ui/button/Button";
 import type { Column as ColumnType } from "../../types/column";
-import { createBoard } from "../../services/boardService";
+import { createBoard, updateBoard } from "../../services/boardService";
+import type { Board as BoardType } from "../../types/board";
 
 interface boardProps {
   projectId: string;
@@ -19,6 +21,34 @@ export default function Board({ projectId }: boardProps) {
   const [isCreateBoardModalOpen, setIsCreateBoardModalOpen] = useState(false);
   const [creatingBoard, setCreatingBoard] = useState(false);
   const [boardError, setBoardError] = useState("");
+  const [editingBoard, setEditingBoard] = useState<BoardType | null>(null);
+  const [isBoardMenuOpen, setisBoardMenuOpen] = useState(false);
+  const boardMenuRef = useRef<HTMLDivElement>(null);
+  const [headerContainer, setHeaderContainer] = useState<HTMLElement | null>(null);
+
+
+  // Localiza o espaço destinado aos controles do quadros.
+  useEffect(() => {
+    setHeaderContainer(document.getElementById("kanban-board-controls"));
+  }, []);
+
+  // Fecha o menu do quadro ao clicar fora dele.
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        boardMenuRef.current &&
+        !boardMenuRef.current.contains(event.target as Node)
+      ) {
+        setisBoardMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   // Filtra apenas os quadros que não estão arquivados.
   const activeBoards = boards.filter((board) => !board.isArchived);
@@ -30,6 +60,7 @@ export default function Board({ projectId }: boardProps) {
 
   // Cria um novo quadro e atualiza a lista.
   async function handleCreateBoard(name: string) {
+
     if (creatingBoard) return;
 
     setCreatingBoard(true);
@@ -53,6 +84,15 @@ export default function Board({ projectId }: boardProps) {
     }
   }
 
+  async function handleEditBoard(name: string) {
+      if (!editingBoard) return;
+
+      await updateBoard(editingBoard.id, name);
+
+      refreshBoards();
+      setEditingBoard(null);
+    }
+
   if (loading) {
     return <p>Carregando quadros...</p>;
   }
@@ -63,6 +103,7 @@ export default function Board({ projectId }: boardProps) {
 
   return (
     <div className="kanban-board">
+      {headerContainer && createPortal(
       <div className="kanban-board-header">
         {activeBoards.length > 0 && (
           <select
@@ -85,7 +126,38 @@ export default function Board({ projectId }: boardProps) {
           }}
           desabilitado={creatingBoard}
         />
-      </div>
+
+        {selectedBoard && (
+          <div className="kanban-board-menu" ref={boardMenuRef}>
+            <button
+            type="button"
+            className="kanban-board-menu-toggle"
+            aria-label="Opções do quadro"
+            aria-expanded={isBoardMenuOpen}
+            onClick={() => setisBoardMenuOpen(!isBoardMenuOpen)}
+            >
+              ⋮
+            </button>
+
+            {isBoardMenuOpen && (
+              <div className="kanban-board-menu-options">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingBoard(selectedBoard);
+                    setisBoardMenuOpen(false);
+                  }}
+                >
+                  Editar Quadro
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+      </div>,
+          headerContainer
+        )}
 
       {boardError && <p role="alert">{boardError}</p>}
 
@@ -93,6 +165,15 @@ export default function Board({ projectId }: boardProps) {
         <BoardModal
           onClose={() => setIsCreateBoardModalOpen(false)}
           onSave={handleCreateBoard}
+        />
+      )}
+
+      {editingBoard && (
+        <BoardModal
+          title="Editar Quadro"
+          initialName={editingBoard.name}
+          onClose={() => setEditingBoard(null)}
+          onSave={handleEditBoard}
         />
       )}
 

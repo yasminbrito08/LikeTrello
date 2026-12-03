@@ -24,8 +24,13 @@ class BoardService extends httpService {
         // Retorna o ID do quadro que acabou de ser criado
         return response.data;
     }
-}
 
+    async updateBoard(Id: string, name: string): Promise<void> {
+        await this.axios.patch(`/boards/${Id}`, {
+            name
+        });
+    }
+}
 // Cria uma instância do serviço para utilizar suas funções
 const boardService = new BoardService();
 
@@ -35,3 +40,6 @@ export const getBoards = (projectId: string) => boardService.getBoards(projectId
 // Disponibiliza a função de criar quadros para outras partes do frontend
 export const createBoard = (name: string, projectId: string) =>
     boardService.createBoard(name, projectId);
+
+// Disponibiliza a função de atualizar quadros para outras partes do frontend
+export const updateBoard = (Id: string, name: string) => boardService.updateBoard(Id, name);

@@ -14,7 +14,6 @@
 .kanban-column-header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     margin-bottom: 16px;
 }
@@ -24,6 +23,9 @@
     font-size: 16px;
     font-weight: 600;
     color: #172b4d;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .kanban-column-header span {
@@ -32,6 +34,7 @@
     border-radius: 6px;
     font-size: 13px;
 }
+
 
 /* Área onde ficam os cartões de tarefas */
 .kanban-column-tasks {
@@ -77,4 +80,50 @@
 
 .kanban-task-add:hover {
     color: #172b4d;
+}
+
+.kanban-column-menu {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.kanban-column-menu-toggle {
+    background: transparent;
+    border: none;
+    color: #475569;
+    font-size: 26px;
+    cursor: pointer;
+    padding: 0 6px;
+    border-radius: 6px;
+}
+
+.kanban-column-menu-toggle:hover {
+    background-color: #e2e8f0;
+}
+
+.kanban-column-menu-options {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 100px;
+    padding: 4px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+}
+
+.kanban-column-menu-options button {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 14px;
+    border-radius: 4px;
+}
+
+.kanban-column-menu-options button:hover {
+    background-color: #f1f5f9;
+    text-decoration: none;
 }

@@ -17,6 +17,11 @@
   margin-bottom: 8px;
 }
 
+.projetos__controles-quadros {
+  flex: 1;
+  min-width: 0;
+}
+
 .projetos__voltar {
   display: inline-flex;
   align-items: center;

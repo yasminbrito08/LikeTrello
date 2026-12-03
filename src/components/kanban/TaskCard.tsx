@@ -16,13 +16,30 @@ export default function TaskCard({
     onArchive,
     onRestore
 }: TaskCardProps) {
+
+    const prioridade = task.priority.toLowerCase();
+
+    const dataFormatada = task.dueDate
+        ? new Date(`${task.dueDate.slice(0, 10)}T00:00:00`).toLocaleDateString("pt-BR")
+        : null;
+
     return (
         <div className="kanban-task-card">
             <h4>{task.title}</h4>
 
-            <span className="kanban-task-priority">
-                {task.priority}
+            <span className={`kanban-task-priority kanban-task-priority--${prioridade}`}>
+                {prioridade === "high"
+                    ? "Alta"
+                    : prioridade === "medium"
+                        ? "Média"
+                        : "Baixa"}
             </span>
+
+            {dataFormatada && (
+                <div className="kanban-task-date">
+                    Prazo: {dataFormatada}
+                </div>
+            )}
 
             <div className="kanban-task-actions">
                 {archived ? (
