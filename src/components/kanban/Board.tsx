@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useBoards } from "../../hooks/useBoards";
 import { useColumns } from "../../hooks/useColumns";
+import { useTasks } from "../../hooks/useTasks";
 import Column from "./Column";
 import "./Board.css";
 import ColumnModal from "./ColumnModal";
@@ -10,6 +11,7 @@ import Button from "../ui/button/Button";
 import type { Column as ColumnType } from "../../types/column";
 import { createBoard, updateBoard } from "../../services/boardService";
 import type { Board as BoardType } from "../../types/board";
+import { TaskDragProvider } from "./TaskDragContext";
 
 interface boardProps {
   projectId: string;
@@ -200,6 +202,10 @@ function BoardColumns({ boardId }: BoardColumnsProps) {
     archiveColumn,
   } = useColumns(boardId);
 
+  // O refresh por coluna é feito pelo contexto de drag; aqui só usamos moveTask
+  const noopRefresh = useCallback(async () => {}, []);
+  const { moveTask } = useTasks(noopRefresh);
+
   const [isCreateModalOpen, setisCreateModalOpen] = useState(false);
   const [editingColumn, setEditingColumn] = useState<ColumnType | null>(null);
   const [archiveError, setArchiveError] = useState("");
@@ -238,7 +244,7 @@ function BoardColumns({ boardId }: BoardColumnsProps) {
   }
 
   return (
-    <>
+    <TaskDragProvider moveTask={moveTask}>
       <div className="kanban-column-actions">
         <Button
           texto="+ Nova Coluna"
@@ -282,6 +288,6 @@ function BoardColumns({ boardId }: BoardColumnsProps) {
           onSave={(name) => editColumn(editingColumn.id, name)}
         />
       )}
-    </>
+    </TaskDragProvider>
   );
 }

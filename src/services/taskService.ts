@@ -30,11 +30,19 @@ class TaskService extends httpService {
         return response.data;
     }
 
-    // Move uma tarefa pra outra coluna ou pra outra posição
-    async moveTask(id: string, taskGroupId: string, newPosition: number) {
+    // Reordena uma tarefa dentro da mesma coluna
+    async reorderTask(id: string, newPosition: number) {
         const response = await this.axios.patch(`/tasks/${id}/move`, {
-            taskGroupId,
             newPosition
+        });
+
+        return response.data;
+    }
+
+    // Move uma tarefa para outra coluna
+    async moveTaskToColumn(id: string, taskGroupId: string) {
+        const response = await this.axios.patch(`/tasks/${id}/task-group`, {
+            taskGroupId
         });
 
         return response.data;
@@ -64,8 +72,28 @@ export const createTask = (dados: Partial<task>) =>
 export const updateTask = (id: string, dados: Partial<task>) =>
     taskService.updateTask(id, dados);
 
-export const moveTask = (id: string, taskGroupId: string, newPosition: number) =>
-    taskService.moveTask(id, taskGroupId, newPosition);
+export const reorderTask = (id: string, newPosition: number) =>
+    taskService.reorderTask(id, newPosition);
+
+export const moveTaskToColumn = (id: string, taskGroupId: string) =>
+    taskService.moveTaskToColumn(id, taskGroupId);
+
+/** Move entre colunas e/ou reordena na posição desejada */
+export const moveTask = async (
+    id: string,
+    taskGroupId: string,
+    newPosition: number,
+    fromTaskGroupId?: string
+) => {
+    const changingColumn =
+        fromTaskGroupId !== undefined && fromTaskGroupId !== taskGroupId;
+
+    if (changingColumn) {
+        await taskService.moveTaskToColumn(id, taskGroupId);
+    }
+
+    await taskService.reorderTask(id, newPosition);
+};
 
 export const activateTask = (id: string) => taskService.activateTask(id);
 

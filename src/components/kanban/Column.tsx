@@ -5,6 +5,7 @@ import { getTasksByColumn } from "../../services/taskService";
 import TaskCard from "./TaskCard";
 import TaskModal, { type TaskFormData } from "./TaskModal";
 import { useTasks } from "../../hooks/useTasks";
+import { useTaskDrag } from "./TaskDragContext";
 import "./Column.css";
 
 interface ColumnProps {
@@ -13,11 +14,15 @@ interface ColumnProps {
     onArchive: () => void;
 }
 
-export default function Column({
-    column,
-    onEdit,
-    onArchive,
-}: ColumnProps) {
+function sortByPosition(list: task[]) {
+    return [...list].sort((a, b) => a.position - b.position);
+}
+
+function withSequentialPositions(list: task[]) {
+    return list.map((item, index) => ({ ...item, position: index }));
+}
+
+export default function Column({ column, onEdit, onArchive }: ColumnProps) {
     const [tasks, setTasks] = useState<task[]>([]);
     const [loadingTasks, setLoadingTasks] = useState(true);
     const [taskError, setTaskError] = useState("");
@@ -27,15 +32,31 @@ export default function Column({
     const [showArchived, setShowArchived] = useState(false);
     const [isColumnMenuOpen, setIsColumnMenuOpen] = useState(false);
     const columnMenuRef = useRef<HTMLDivElement>(null);
+    const tasksRef = useRef(tasks);
+    const showArchivedRef = useRef(showArchived);
+
+    tasksRef.current = tasks;
+    showArchivedRef.current = showArchived;
+
+    const {
+        dragging,
+        dropTargetColumnId,
+        getDragging,
+        registerColumn,
+        setDropTargetColumnId,
+        handleDropOnColumn,
+    } = useTaskDrag();
 
     // Busca as tarefas da coluna
     async function refreshTasks() {
         try {
-            setLoadingTasks(true);
             setTaskError("");
 
-            const data = await getTasksByColumn(column.id, showArchived);
-            setTasks(data);
+            const data = await getTasksByColumn(
+                column.id,
+                showArchivedRef.current
+            );
+            setTasks(sortByPosition(data));
         } catch {
             setTaskError("Erro ao carregar tarefas");
         } finally {
@@ -47,8 +68,56 @@ export default function Column({
         useTasks(refreshTasks);
 
     useEffect(() => {
+        setLoadingTasks(true);
         refreshTasks();
     }, [column.id, showArchived]);
+
+    // Mantém a API da coluna sempre atualizada no contexto de DnD
+    useEffect(() => {
+        return registerColumn(column.id, {
+            refresh: refreshTasks,
+            getTaskCount: () => tasksRef.current.length,
+            removeTask: (taskId) => {
+                setTasks((current) =>
+                    withSequentialPositions(
+                        current.filter((item) => item.id !== taskId)
+                    )
+                );
+            },
+            insertTask: (taskItem, index) => {
+                setTasks((current) => {
+                    const next = current.filter(
+                        (item) => item.id !== taskItem.id
+                    );
+                    const clampedIndex = Math.max(
+                        0,
+                        Math.min(index, next.length)
+                    );
+                    next.splice(clampedIndex, 0, taskItem);
+                    return withSequentialPositions(next);
+                });
+            },
+            reorderLocal: (taskId, toIndex) => {
+                setTasks((current) => {
+                    const fromIndex = current.findIndex(
+                        (item) => item.id === taskId
+                    );
+                    if (fromIndex < 0 || fromIndex === toIndex) return current;
+
+                    const next = [...current];
+                    const [moved] = next.splice(fromIndex, 1);
+                    const insertIndex =
+                        fromIndex < toIndex ? toIndex - 1 : toIndex;
+                    const clampedIndex = Math.max(
+                        0,
+                        Math.min(insertIndex, next.length)
+                    );
+                    next.splice(clampedIndex, 0, moved);
+                    return withSequentialPositions(next);
+                });
+            },
+        });
+    }, [column.id, registerColumn, showArchived]);
 
     // Fecha o menu da coluna ao clicar fora dele.
     useEffect(() => {
@@ -68,27 +137,25 @@ export default function Column({
         };
     }, []);
 
-    // Abre o modal para criar uma tarefa
     function openCreateModal() {
         setSelectedTask(undefined);
         setModalMode("create");
         setModalOpen(true);
     }
 
-    // Abre o modal para editar uma tarefa
-    function openEditModal(task: task) {
-        setSelectedTask(task);
+    function openEditModal(taskItem: task) {
+        setSelectedTask(taskItem);
         setModalMode("edit");
         setModalOpen(true);
     }
 
-    // Salva uma tarefa nova ou editada
     async function handleSave(dados: TaskFormData) {
         if (modalMode === "create") {
             const position =
                 tasks.length === 0
                     ? 0
-                    : Math.max(...tasks.map((task) => task.position)) + 1;
+                    : Math.max(...tasks.map((taskItem) => taskItem.position)) +
+                      1;
 
             await addTask(column.id, position, dados);
         } else if (selectedTask) {
@@ -98,18 +165,59 @@ export default function Column({
         setModalOpen(false);
     }
 
-    // Arquiva uma tarefa
     async function handleArchiveTask(id: string) {
         await archiveTask(id);
     }
 
-    // Restaura uma tarefa arquivada
     async function handleRestoreTask(id: string) {
         await restoreTask(id);
     }
 
+    function handleColumnDragOver(event: React.DragEvent<HTMLDivElement>) {
+        if (showArchivedRef.current || !getDragging()) return;
+
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        setDropTargetColumnId(column.id);
+    }
+
+    async function handleColumnDrop(event: React.DragEvent<HTMLDivElement>) {
+        if (showArchivedRef.current || !getDragging()) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        await handleDropOnColumn(column.id);
+    }
+
+    const isDropTarget =
+        !showArchived &&
+        dropTargetColumnId === column.id &&
+        dragging !== null &&
+        dragging.fromColumnId !== column.id;
+
     return (
-        <div className="kanban-column">
+        <div
+            className={[
+                "kanban-column",
+                "transition-all duration-200 ease-out",
+                isDropTarget
+                    ? "ring-2 ring-sky-300 bg-sky-50/70 scale-[1.01]"
+                    : "",
+            ]
+                .filter(Boolean)
+                .join(" ")}
+            onDragOver={handleColumnDragOver}
+            onDrop={handleColumnDrop}
+            onDragLeave={(event) => {
+                // Só limpa se o ponteiro saiu da coluna de verdade
+                if (
+                    dropTargetColumnId === column.id &&
+                    !event.currentTarget.contains(event.relatedTarget as Node)
+                ) {
+                    setDropTargetColumnId(null);
+                }
+            }}
+        >
             <div className="kanban-column-header">
                 <h3>{column.name}</h3>
 
@@ -127,42 +235,42 @@ export default function Column({
                 )}
 
                 <div className="kanban-column-menu" ref={columnMenuRef}>
-    <button
-        type="button"
-        className="kanban-column-menu-toggle"
-        aria-label="Opções da coluna"
-        aria-expanded={isColumnMenuOpen}
-        onClick={() => setIsColumnMenuOpen(!isColumnMenuOpen)}
-    >
-        ⋮
-    </button>
+                    <button
+                        type="button"
+                        className="kanban-column-menu-toggle"
+                        aria-label="Opções da coluna"
+                        aria-expanded={isColumnMenuOpen}
+                        onClick={() => setIsColumnMenuOpen(!isColumnMenuOpen)}
+                    >
+                        ⋮
+                    </button>
 
-    {isColumnMenuOpen && (
-        <div className="kanban-column-menu-options">
-            <button
-                type="button"
-                className="kanban-column-edit"
-                onClick={() => {
-                    setIsColumnMenuOpen(false);
-                    onEdit();
-                }}
-            >
-                Editar
-            </button>
+                    {isColumnMenuOpen && (
+                        <div className="kanban-column-menu-options">
+                            <button
+                                type="button"
+                                className="kanban-column-edit"
+                                onClick={() => {
+                                    setIsColumnMenuOpen(false);
+                                    onEdit();
+                                }}
+                            >
+                                Editar
+                            </button>
 
-            <button
-                type="button"
-                className="kanban-column-archive"
-                onClick={() => {
-                    setIsColumnMenuOpen(false);
-                    onArchive();
-                }}
-            >
-                Arquivar
-            </button>
-        </div>
-    )}
-</div>
+                            <button
+                                type="button"
+                                className="kanban-column-archive"
+                                onClick={() => {
+                                    setIsColumnMenuOpen(false);
+                                    onArchive();
+                                }}
+                            >
+                                Arquivar
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
             <button
@@ -174,23 +282,43 @@ export default function Column({
                     : "Ver tarefas arquivadas"}
             </button>
 
-            <div className="kanban-column-tasks">
+            <div
+                className={[
+                    "kanban-column-tasks",
+                    "min-h-24 transition-colors duration-200 ease-out",
+                    isDropTarget ? "rounded-lg bg-sky-100/50" : "",
+                ]
+                    .filter(Boolean)
+                    .join(" ")}
+            >
                 {loadingTasks && <p>Carregando tarefas...</p>}
 
                 {taskError && <p role="alert">{taskError}</p>}
 
                 {!loadingTasks &&
                     !taskError &&
-                    tasks.map((task) => (
+                    tasks.map((taskItem, index) => (
                         <TaskCard
-                            key={task.id}
-                            task={task}
+                            key={taskItem.id}
+                            task={taskItem}
+                            columnId={column.id}
+                            index={index}
                             archived={showArchived}
-                            onEdit={() => openEditModal(task)}
-                            onArchive={() => handleArchiveTask(task.id)}
-                            onRestore={() => handleRestoreTask(task.id)}
+                            onEdit={() => openEditModal(taskItem)}
+                            onArchive={() => handleArchiveTask(taskItem.id)}
+                            onRestore={() => handleRestoreTask(taskItem.id)}
                         />
                     ))}
+
+                {!loadingTasks &&
+                    !taskError &&
+                    tasks.length === 0 &&
+                    dragging &&
+                    !showArchived && (
+                        <div className="rounded-lg border-2 border-dashed border-sky-300 bg-sky-50/80 px-3 py-8 text-center text-sm text-sky-700 transition-all duration-200 ease-out">
+                            Solte a tarefa aqui
+                        </div>
+                    )}
             </div>
 
             {modalOpen && (

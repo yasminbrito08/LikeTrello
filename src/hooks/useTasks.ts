@@ -1,8 +1,10 @@
+import { useCallback } from "react";
 import {
     createTask,
     updateTask,
     archiveTask,
-    activateTask
+    activateTask,
+    moveTask as moveTaskService,
 } from "../services/taskService";
 
 
@@ -17,7 +19,11 @@ interface TaskData {
 export function useTasks(refreshColumns: () => Promise<void>) {
 
     // Cria uma tarefa
-    async function addTask(taskGroupId: string, position: number, dados: TaskData) {
+    const addTask = useCallback(async (
+        taskGroupId: string,
+        position: number,
+        dados: TaskData
+    ) => {
         await createTask({
             taskGroupId,
             title: dados.title,
@@ -29,10 +35,10 @@ export function useTasks(refreshColumns: () => Promise<void>) {
         });
 
         await refreshColumns();
-    }
+    }, [refreshColumns]);
 
     // Edita uma tarefa
-    async function editTask(id: string, dados: TaskData) {
+    const editTask = useCallback(async (id: string, dados: TaskData) => {
         await updateTask(id, {
             title: dados.title,
             description: dados.description,
@@ -42,23 +48,43 @@ export function useTasks(refreshColumns: () => Promise<void>) {
         });
 
         await refreshColumns();
-    }
+    }, [refreshColumns]);
+
+    // Move entre colunas ou reordena dentro da coluna
+    const moveTask = useCallback(async (
+        id: string,
+        taskGroupId: string,
+        newPosition: number,
+        options?: { skipRefresh?: boolean; fromTaskGroupId?: string }
+    ) => {
+        await moveTaskService(
+            id,
+            taskGroupId,
+            newPosition,
+            options?.fromTaskGroupId
+        );
+
+        if (!options?.skipRefresh) {
+            await refreshColumns();
+        }
+    }, [refreshColumns]);
 
     // Arquiva uma tarefa
-    async function archiveTaskById(id: string) {
+    const archiveTaskById = useCallback(async (id: string) => {
         await archiveTask(id);
         await refreshColumns();
-    }
+    }, [refreshColumns]);
 
     // Restaura uma tarefa arquivada
-    async function restoreTaskById(id: string) {
+    const restoreTaskById = useCallback(async (id: string) => {
         await activateTask(id);
         await refreshColumns();
-    }
+    }, [refreshColumns]);
 
     return {
         addTask,
         editTask,
+        moveTask,
         archiveTask: archiveTaskById,
         restoreTask: restoreTaskById
     };
