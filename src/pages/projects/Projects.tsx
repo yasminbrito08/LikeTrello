@@ -8,6 +8,7 @@ import Button from "../../components/ui/button/Button";
 import Icon from "../../components/ui/icon/icon";
 import chevronLIcon from "../../Icons/chevronL";
 import Board from "../../components/kanban/Board";
+import ProjectMembers from "../../components/projects/ProjectMembers";
 
 type AbaProjeto = "visao-geral" | "membros" | "quadros" | "configuracoes";
 
@@ -192,7 +193,9 @@ function Projects() {
 
         <div className="projetos__conteudo">
           {abaAtiva === "visao-geral" && null}
-          {abaAtiva === "membros" && null}
+          {abaAtiva === "membros" && (
+            <ProjectMembers projectId={projectId} />
+          )}
           {abaAtiva === "quadros" && <Board projectId={projectId} />}
 
           {abaAtiva === "configuracoes" && (
