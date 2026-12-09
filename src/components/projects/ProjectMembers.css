@@ -1,0 +1,363 @@
+.membros {
+  width: 100%;
+  color: #172b4d;
+}
+
+/* Cabeçalho com título e botão de adicionar. */
+.membros__cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.membros__titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #172b4d;
+}
+
+/* Botão azul para adicionar participantes. */
+.membros__botao-adicionar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: #0079ff;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.membros__botao-adicionar:hover {
+  background-color: #005fcc;
+}
+
+.membros__botao-adicionar span {
+  font-size: 21px;
+  line-height: 16px;
+}
+
+/* Área de pesquisa de novos participantes. */
+.membros__pesquisa {
+  margin-bottom: 24px;
+  padding: 18px;
+  border: 1px solid #dfe1e6;
+  border-radius: 10px;
+  background-color: #fafbfc;
+}
+
+.membros__pesquisa form {
+  display: flex;
+  gap: 10px;
+}
+
+.membros__pesquisa input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #dfe1e6;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #172b4d;
+  font: inherit;
+  font-size: 14px;
+}
+
+.membros__pesquisa input:focus {
+  outline: none;
+  border-color: #0079ff;
+  box-shadow: 0 0 0 2px #deebff;
+}
+
+.membros__pesquisa form > button,
+.membros__resultado > button {
+  padding: 9px 14px;
+  border: none;
+  border-radius: 6px;
+  background-color: #0079ff;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.membros__pesquisa button:hover,
+.membros__resultado > button:hover {
+  background-color: #005fcc;
+}
+
+.membros__pesquisa button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.membros__resultados {
+  margin-top: 18px;
+}
+
+.membros__resultados h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.membros__resultado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #dfe1e6;
+}
+
+.membros__resultado-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.membros__resultado-info strong {
+  font-size: 14px;
+}
+
+.membros__resultado-info span {
+  color: #6b778c;
+  font-size: 13px;
+}
+
+.membros__sem-resultados {
+  margin: 14px 0 0;
+  color: #6b778c;
+  font-size: 13px;
+}
+
+/* Lista de participantes. */
+.membros__lista {
+  width: 100%;
+}
+
+.membros__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 76px;
+  padding: 12px 10px;
+  border-bottom: 1px solid #dfe1e6;
+}
+
+.membros__item:first-child {
+  border-top: 1px solid #dfe1e6;
+}
+
+/* Avatar circular. */
+.membros__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background-color: #e9f2ff;
+  color: #0c66e4;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Nome e e-mail. */
+.membros__informacoes {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.membros__informacoes strong {
+  overflow: hidden;
+  color: #172b4d;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.membros__informacoes span {
+  overflow: hidden;
+  color: #6b778c;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+/* Etiquetas das funções. */
+.membros__funcao {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.membros__funcao--owner,
+.membros__funcao--admin {
+  background-color: #deebff;
+  color: #0747a6;
+}
+
+.membros__funcao--member {
+  background-color: #e3fcef;
+  color: #216e4e;
+}
+
+.membros__funcao--viewer {
+  background-color: #f3e8ff;
+  color: #6e3ca5;
+}
+
+/* Menu de ações. */
+.membros__acoes {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.membros__botao-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #44546f;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.membros__botao-menu:hover {
+  background-color: #f1f2f4;
+}
+
+.membros__menu {
+  position: absolute;
+  z-index: 10;
+  top: 38px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 190px;
+  padding: 8px;
+  border: 1px solid #dfe1e6;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(9, 30, 66, 0.15);
+}
+
+.membros__menu span {
+  padding: 8px;
+  color: #6b778c;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.membros__menu button {
+  padding: 9px 8px;
+  border: none;
+  border-radius: 5px;
+  background-color: transparent;
+  color: #172b4d;
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.membros__menu button:hover {
+  background-color: #f1f2f4;
+}
+
+.membros__menu hr {
+  width: 100%;
+  border: none;
+  border-top: 1px solid #dfe1e6;
+}
+
+.membros__menu .membros__menu-remover {
+  color: #c9372c;
+}
+
+.membros__menu .membros__menu-remover:hover {
+  background-color: #fff1f0;
+}
+
+/* Mensagens e estados. */
+.membros__erro {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #f5b7b1;
+  border-radius: 6px;
+  background-color: #fff1f0;
+  color: #c9372c;
+  font-size: 13px;
+}
+
+.membros__sucesso {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #abf5d1;
+  border-radius: 6px;
+  background-color: #e3fcef;
+  color: #216e4e;
+  font-size: 13px;
+}
+
+.membros__vazio {
+  padding: 28px;
+  color: #6b778c;
+  text-align: center;
+  font-size: 14px;
+}
+
+.membros__carregando {
+  padding: 20px;
+  color: #6b778c;
+  font-size: 14px;
+}
+
+/* Ajustes para telas menores. */
+@media (max-width: 600px) {
+  .membros__cabecalho {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .membros__item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .membros__informacoes {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .membros__funcao {
+    margin-left: 52px;
+  }
+
+  .membros__pesquisa form {
+    flex-direction: column;
+  }
+
+  .membros__pesquisa form > button {
+    min-height: 38px;
+  }
+}
