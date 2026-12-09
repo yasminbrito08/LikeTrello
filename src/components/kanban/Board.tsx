@@ -26,6 +26,8 @@ export default function Board({ projectId }: boardProps) {
   const [editingBoard, setEditingBoard] = useState<BoardType | null>(null);
   const [isBoardMenuOpen, setisBoardMenuOpen] = useState(false);
   const boardMenuRef = useRef<HTMLDivElement>(null);
+  const [isBoardSelectOpen, setIsBoardSelectOpen] = useState(false);
+  const boardSelectRef = useRef<HTMLDivElement>(null);
   const [headerContainer, setHeaderContainer] = useState<HTMLElement | null>(null);
 
 
@@ -37,13 +39,20 @@ export default function Board({ projectId }: boardProps) {
   // Fecha o menu do quadro ao clicar fora dele.
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        boardMenuRef.current &&
-        !boardMenuRef.current.contains(event.target as Node)
-      ) {
-        setisBoardMenuOpen(false);
-      }
-    }
+  if (
+    boardMenuRef.current &&
+    !boardMenuRef.current.contains(event.target as Node)
+  ) {
+    setisBoardMenuOpen(false);
+  }
+
+  if (
+    boardSelectRef.current &&
+    !boardSelectRef.current.contains(event.target as Node)
+  ) {
+    setIsBoardSelectOpen(false);
+  }
+}
 
     document.addEventListener("mousedown", handleClickOutside);
 
@@ -108,17 +117,61 @@ export default function Board({ projectId }: boardProps) {
       {headerContainer && createPortal(
       <div className="kanban-board-header">
         {activeBoards.length > 0 && (
-          <select
-            value={selectedBoard?.id ?? ""}
-            onChange={(event) => setSelectedBoardId(event.target.value)}
+  <div
+    className="kanban-board-select"
+    ref={boardSelectRef}
+    onKeyDown={(event) => {
+      if (event.key === "Escape") {
+        setIsBoardSelectOpen(false);
+        boardSelectRef.current
+          ?.querySelector("button")
+          ?.focus();
+      }
+    }}
+  >
+    <button
+      type="button"
+      className="kanban-board-select-toggle"
+      aria-label={`Selecionar quadro: ${selectedBoard?.name ?? ""}`}
+      aria-expanded={isBoardSelectOpen}
+      onClick={() => setIsBoardSelectOpen(!isBoardSelectOpen)}
+    >
+      <span>{selectedBoard?.name}</span>
+      <span
+  aria-hidden="true"
+  className={`kanban-board-select-arrow ${
+    isBoardSelectOpen ? "kanban-board-select-arrow--open" : ""
+  }`}
+/>
+    </button>
+
+    {isBoardSelectOpen && (
+      <div className="kanban-board-select-options">
+        {activeBoards.map((board) => (
+          <button
+            key={board.id}
+            type="button"
+            className={
+              board.id === selectedBoard?.id
+                ? "kanban-board-select-option--active"
+                : ""
+            }
+            aria-pressed={board.id === selectedBoard?.id}
+            onClick={() => {
+              setSelectedBoardId(board.id);
+              setIsBoardSelectOpen(false);
+              boardSelectRef.current
+                ?.querySelector("button")
+                ?.focus();
+            }}
           >
-            {activeBoards.map((board) => (
-              <option key={board.id} value={board.id}>
-                {board.name}
-              </option>
-            ))}
-          </select>
-        )}
+            {board.name}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+)}
 
         <Button
           texto="+ Novo Quadro"

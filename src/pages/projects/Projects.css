@@ -225,4 +225,21 @@
   .projetos__detalhe-titulo {
     font-size: 24px;
   }
+
+  .projetos__detalhe-cabecalho {
+    flex-wrap: wrap;
+}
+
+.projetos__controles-quadros {
+    flex: 0 0 100%;
+}
+
+.projetos__detalhe-titulo {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.projetos__voltar {
+    flex-shrink: 0;
+}
 }
