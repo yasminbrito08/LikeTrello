@@ -35,6 +35,27 @@
     font-size: 13px;
 }
 
+/* Botão de visualização de tarefas arquivadas */
+.kanban-column-archived-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 6px 8px;
+    margin-bottom: 12px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.kanban-column-archived-toggle:hover {
+    background-color: #e2e8f0;
+    color: #172b4d;
+}
 
 /* Área onde ficam os cartões de tarefas */
 .kanban-column-tasks {

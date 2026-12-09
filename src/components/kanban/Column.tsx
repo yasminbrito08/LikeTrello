@@ -10,6 +10,7 @@ import "./Column.css";
 
 interface ColumnProps {
     column: ColumnType;
+    users: { id: string; name: string }[];
     onEdit: () => void;
     onArchive: () => void;
 }
@@ -22,7 +23,7 @@ function withSequentialPositions(list: task[]) {
     return list.map((item, index) => ({ ...item, position: index }));
 }
 
-export default function Column({ column, onEdit, onArchive }: ColumnProps) {
+export default function Column({ column, users, onEdit, onArchive }: ColumnProps) {
     const [tasks, setTasks] = useState<task[]>([]);
     const [loadingTasks, setLoadingTasks] = useState(true);
     const [taskError, setTaskError] = useState("");
@@ -56,6 +57,7 @@ export default function Column({ column, onEdit, onArchive }: ColumnProps) {
                 column.id,
                 showArchivedRef.current
             );
+
             setTasks(sortByPosition(data));
         } catch {
             setTaskError("Erro ao carregar tarefas");
@@ -89,10 +91,12 @@ export default function Column({ column, onEdit, onArchive }: ColumnProps) {
                     const next = current.filter(
                         (item) => item.id !== taskItem.id
                     );
+
                     const clampedIndex = Math.max(
                         0,
                         Math.min(index, next.length)
                     );
+
                     next.splice(clampedIndex, 0, taskItem);
                     return withSequentialPositions(next);
                 });
@@ -102,16 +106,19 @@ export default function Column({ column, onEdit, onArchive }: ColumnProps) {
                     const fromIndex = current.findIndex(
                         (item) => item.id === taskId
                     );
+
                     if (fromIndex < 0 || fromIndex === toIndex) return current;
 
                     const next = [...current];
                     const [moved] = next.splice(fromIndex, 1);
                     const insertIndex =
                         fromIndex < toIndex ? toIndex - 1 : toIndex;
+
                     const clampedIndex = Math.max(
                         0,
                         Math.min(insertIndex, next.length)
                     );
+
                     next.splice(clampedIndex, 0, moved);
                     return withSequentialPositions(next);
                 });
@@ -155,7 +162,7 @@ export default function Column({ column, onEdit, onArchive }: ColumnProps) {
                 tasks.length === 0
                     ? 0
                     : Math.max(...tasks.map((taskItem) => taskItem.position)) +
-                      1;
+                    1;
 
             await addTask(column.id, position, dados);
         } else if (selectedTask) {
@@ -275,8 +282,25 @@ export default function Column({ column, onEdit, onArchive }: ColumnProps) {
 
             <button
                 type="button"
+                className="kanban-column-archived-toggle"
                 onClick={() => setShowArchived(!showArchived)}
             >
+                <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <rect x="3" y="3" width="18" height="5" rx="1" />
+                    <path d="M5 8v13h14V8" />
+                    <path d="M10 12h4" />
+                </svg>
+
                 {showArchived
                     ? "Ver tarefas ativas"
                     : "Ver tarefas arquivadas"}
@@ -304,6 +328,7 @@ export default function Column({ column, onEdit, onArchive }: ColumnProps) {
                             columnId={column.id}
                             index={index}
                             archived={showArchived}
+                            users={users}
                             onEdit={() => openEditModal(taskItem)}
                             onArchive={() => handleArchiveTask(taskItem.id)}
                             onRestore={() => handleRestoreTask(taskItem.id)}
@@ -325,7 +350,7 @@ export default function Column({ column, onEdit, onArchive }: ColumnProps) {
                 <TaskModal
                     mode={modalMode}
                     task={selectedTask}
-                    users={[]}
+                    users={users}
                     onClose={() => setModalOpen(false)}
                     onSave={handleSave}
                 />
