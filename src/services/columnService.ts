@@ -1,19 +1,16 @@
 import type { Column } from "../types/column";
 import { httpService } from "./httpService";
 
-interface ColumnsResponse {
-    taskGroups: Column[];
-}
-
 class ColumnService extends httpService {
 
     // Busca as colunas ligadas a um quadro
     async getColumns(boardId: string): Promise<Column[]> {
-        const response = await this.axios.get<ColumnsResponse>(
+        const response = await this.axios.get<Column[]>(
             `/task-groups/board/${boardId}`
         );
 
-        return response.data.taskGroups;
+        // O backend retorna uma lista diretamente
+        return response.data;
     }
 
     // Cria uma nova coluna
