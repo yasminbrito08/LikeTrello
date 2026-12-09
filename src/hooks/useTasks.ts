@@ -29,7 +29,7 @@ export function useTasks(refreshColumns: () => Promise<void>) {
             title: dados.title,
             description: dados.description,
             priority: dados.priority,
-            assigneeId: dados.assigneeId || undefined,
+            assigneeId: dados.assigneeId || null,
             position,
             dueDate: dados.dueDate ? `${dados.dueDate}T00:00:00` : undefined
         });
@@ -43,7 +43,7 @@ export function useTasks(refreshColumns: () => Promise<void>) {
             title: dados.title,
             description: dados.description,
             priority: dados.priority,
-            assigneeId: dados.assigneeId || undefined,
+            assigneeId: dados.assigneeId || null,
             dueDate: dados.dueDate ? `${dados.dueDate}T00:00:00` : undefined
         });
 

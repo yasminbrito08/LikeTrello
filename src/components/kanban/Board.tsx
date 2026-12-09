@@ -12,6 +12,7 @@ import type { Column as ColumnType } from "../../types/column";
 import { createBoard, updateBoard } from "../../services/boardService";
 import type { Board as BoardType } from "../../types/board";
 import { TaskDragProvider } from "./TaskDragContext";
+import { getProjectMembers } from "../../services/projectMemberService";
 
 interface boardProps {
   projectId: string;
@@ -30,6 +31,35 @@ export default function Board({ projectId }: boardProps) {
   const boardSelectRef = useRef<HTMLDivElement>(null);
   const [headerContainer, setHeaderContainer] = useState<HTMLElement | null>(null);
 
+  // Responsáveis disponíveis no projeto
+  const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
+
+  // Busca os participantes do projeto
+  useEffect(() => {
+    let active = true;
+
+    setUsers([]);
+
+    getProjectMembers(projectId)
+      .then(members => {
+        if (active) {
+          setUsers(members.map(member => ({
+            id: member.userId,
+            name: member.username
+          })));
+        }
+      })
+      .catch(error => {
+        if (active) {
+          console.error("Erro ao carregar participantes:", error);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [projectId]);
+
 
   // Localiza o espaço destinado aos controles do quadros.
   useEffect(() => {
@@ -39,20 +69,20 @@ export default function Board({ projectId }: boardProps) {
   // Fecha o menu do quadro ao clicar fora dele.
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-  if (
-    boardMenuRef.current &&
-    !boardMenuRef.current.contains(event.target as Node)
-  ) {
-    setisBoardMenuOpen(false);
-  }
+      if (
+        boardMenuRef.current &&
+        !boardMenuRef.current.contains(event.target as Node)
+      ) {
+        setisBoardMenuOpen(false);
+      }
 
-  if (
-    boardSelectRef.current &&
-    !boardSelectRef.current.contains(event.target as Node)
-  ) {
-    setIsBoardSelectOpen(false);
-  }
-}
+      if (
+        boardSelectRef.current &&
+        !boardSelectRef.current.contains(event.target as Node)
+      ) {
+        setIsBoardSelectOpen(false);
+      }
+    }
 
     document.addEventListener("mousedown", handleClickOutside);
 
@@ -96,13 +126,13 @@ export default function Board({ projectId }: boardProps) {
   }
 
   async function handleEditBoard(name: string) {
-      if (!editingBoard) return;
+    if (!editingBoard) return;
 
-      await updateBoard(editingBoard.id, name);
+    await updateBoard(editingBoard.id, name);
 
-      refreshBoards();
-      setEditingBoard(null);
-    }
+    refreshBoards();
+    setEditingBoard(null);
+  }
 
   if (loading) {
     return <p>Carregando quadros...</p>;
@@ -115,104 +145,103 @@ export default function Board({ projectId }: boardProps) {
   return (
     <div className="kanban-board">
       {headerContainer && createPortal(
-      <div className="kanban-board-header">
-        {activeBoards.length > 0 && (
-  <div
-    className="kanban-board-select"
-    ref={boardSelectRef}
-    onKeyDown={(event) => {
-      if (event.key === "Escape") {
-        setIsBoardSelectOpen(false);
-        boardSelectRef.current
-          ?.querySelector("button")
-          ?.focus();
-      }
-    }}
-  >
-    <button
-      type="button"
-      className="kanban-board-select-toggle"
-      aria-label={`Selecionar quadro: ${selectedBoard?.name ?? ""}`}
-      aria-expanded={isBoardSelectOpen}
-      onClick={() => setIsBoardSelectOpen(!isBoardSelectOpen)}
-    >
-      <span>{selectedBoard?.name}</span>
-      <span
-  aria-hidden="true"
-  className={`kanban-board-select-arrow ${
-    isBoardSelectOpen ? "kanban-board-select-arrow--open" : ""
-  }`}
-/>
-    </button>
-
-    {isBoardSelectOpen && (
-      <div className="kanban-board-select-options">
-        {activeBoards.map((board) => (
-          <button
-            key={board.id}
-            type="button"
-            className={
-              board.id === selectedBoard?.id
-                ? "kanban-board-select-option--active"
-                : ""
-            }
-            aria-pressed={board.id === selectedBoard?.id}
-            onClick={() => {
-              setSelectedBoardId(board.id);
-              setIsBoardSelectOpen(false);
-              boardSelectRef.current
-                ?.querySelector("button")
-                ?.focus();
-            }}
-          >
-            {board.name}
-          </button>
-        ))}
-      </div>
-    )}
-  </div>
-)}
-
-        <Button
-          texto="+ Novo Quadro"
-          aoClicar={() => {
-            setBoardError("");
-            setIsCreateBoardModalOpen(true);
-          }}
-          desabilitado={creatingBoard}
-        />
-
-        {selectedBoard && (
-          <div className="kanban-board-menu" ref={boardMenuRef}>
-            <button
-            type="button"
-            className="kanban-board-menu-toggle"
-            aria-label="Opções do quadro"
-            aria-expanded={isBoardMenuOpen}
-            onClick={() => setisBoardMenuOpen(!isBoardMenuOpen)}
+        <div className="kanban-board-header">
+          {activeBoards.length > 0 && (
+            <div
+              className="kanban-board-select"
+              ref={boardSelectRef}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setIsBoardSelectOpen(false);
+                  boardSelectRef.current
+                    ?.querySelector("button")
+                    ?.focus();
+                }
+              }}
             >
-              ⋮
-            </button>
+              <button
+                type="button"
+                className="kanban-board-select-toggle"
+                aria-label={`Selecionar quadro: ${selectedBoard?.name ?? ""}`}
+                aria-expanded={isBoardSelectOpen}
+                onClick={() => setIsBoardSelectOpen(!isBoardSelectOpen)}
+              >
+                <span>{selectedBoard?.name}</span>
+                <span
+                  aria-hidden="true"
+                  className={`kanban-board-select-arrow ${isBoardSelectOpen ? "kanban-board-select-arrow--open" : ""
+                    }`}
+                />
+              </button>
 
-            {isBoardMenuOpen && (
-              <div className="kanban-board-menu-options">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingBoard(selectedBoard);
-                    setisBoardMenuOpen(false);
-                  }}
-                >
-                  Editar Quadro
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+              {isBoardSelectOpen && (
+                <div className="kanban-board-select-options">
+                  {activeBoards.map((board) => (
+                    <button
+                      key={board.id}
+                      type="button"
+                      className={
+                        board.id === selectedBoard?.id
+                          ? "kanban-board-select-option--active"
+                          : ""
+                      }
+                      aria-pressed={board.id === selectedBoard?.id}
+                      onClick={() => {
+                        setSelectedBoardId(board.id);
+                        setIsBoardSelectOpen(false);
+                        boardSelectRef.current
+                          ?.querySelector("button")
+                          ?.focus();
+                      }}
+                    >
+                      {board.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
-      </div>,
-          headerContainer
-        )}
+          <Button
+            texto="+ Novo Quadro"
+            aoClicar={() => {
+              setBoardError("");
+              setIsCreateBoardModalOpen(true);
+            }}
+            desabilitado={creatingBoard}
+          />
+
+          {selectedBoard && (
+            <div className="kanban-board-menu" ref={boardMenuRef}>
+              <button
+                type="button"
+                className="kanban-board-menu-toggle"
+                aria-label="Opções do quadro"
+                aria-expanded={isBoardMenuOpen}
+                onClick={() => setisBoardMenuOpen(!isBoardMenuOpen)}
+              >
+                ⋮
+              </button>
+
+              {isBoardMenuOpen && (
+                <div className="kanban-board-menu-options">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingBoard(selectedBoard);
+                      setisBoardMenuOpen(false);
+                    }}
+                  >
+                    Editar Quadro
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+        </div>,
+        headerContainer
+      )}
 
       {boardError && <p role="alert">{boardError}</p>}
 
@@ -233,7 +262,11 @@ export default function Board({ projectId }: boardProps) {
       )}
 
       {selectedBoard ? (
-        <BoardColumns key={selectedBoard.id} boardId={selectedBoard.id} />
+        <BoardColumns
+          key={selectedBoard.id}
+          boardId={selectedBoard.id}
+          users={users}
+        />
       ) : (
         <p>Nenhum quadro disponível. Crie seu primeiro quadro!</p>
       )}
@@ -243,9 +276,10 @@ export default function Board({ projectId }: boardProps) {
 
 interface BoardColumnsProps {
   boardId: string;
+  users: { id: string; name: string }[];
 }
 
-function BoardColumns({ boardId }: BoardColumnsProps) {
+function BoardColumns({ boardId, users }: BoardColumnsProps) {
   const {
     columns,
     loading,
@@ -256,7 +290,7 @@ function BoardColumns({ boardId }: BoardColumnsProps) {
   } = useColumns(boardId);
 
   // O refresh por coluna é feito pelo contexto de drag; aqui só usamos moveTask
-  const noopRefresh = useCallback(async () => {}, []);
+  const noopRefresh = useCallback(async () => { }, []);
   const { moveTask } = useTasks(noopRefresh);
 
   const [isCreateModalOpen, setisCreateModalOpen] = useState(false);
@@ -318,6 +352,7 @@ function BoardColumns({ boardId }: BoardColumnsProps) {
           <Column
             key={column.id}
             column={column}
+            users={users}
             onEdit={() => setEditingColumn(column)}
             onArchive={() => handleArchiveColumn(column)}
           />

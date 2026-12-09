@@ -7,6 +7,7 @@ interface TaskCardProps {
     columnId: string;
     index: number;
     archived: boolean;
+    users: { id: string; name: string }[];
     onEdit: () => void;
     onArchive: () => void;
     onRestore: () => void;
@@ -17,6 +18,7 @@ export default function TaskCard({
     columnId,
     index,
     archived,
+    users,
     onEdit,
     onArchive,
     onRestore,
@@ -32,6 +34,11 @@ export default function TaskCard({
 
     const prioridade = task.priority.toLowerCase();
     const isDragging = dragging?.task.id === task.id;
+
+    // Identifica o responsável pela tarefa
+    const responsavel = users.find(
+        (user) => user.id === task.assigneeId
+    );
 
     const dataFormatada = task.dueDate
         ? new Date(
@@ -105,6 +112,22 @@ export default function TaskCard({
                     Prazo: {dataFormatada}
                 </div>
             )}
+
+            <div className="kanban-task-assignee">
+                <span className="kanban-task-assignee-avatar">
+                    {responsavel
+                        ? responsavel.name.charAt(0).toUpperCase()
+                        : "?"}
+                </span>
+
+                <span>
+                    {responsavel
+                        ? responsavel.name
+                        : task.assigneeId
+                          ? "Responsável indisponível"
+                          : "Sem responsável"}
+                </span>
+            </div>
 
             <div className="kanban-task-actions">
                 {archived ? (
