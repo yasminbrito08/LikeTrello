@@ -6,6 +6,7 @@ import type { task } from "../../types/task";
 import "./TaskModal.css";
 import Icon from "../ui/icon/icon";
 import pencilIcon from "../../Icons/pencil";
+import Checklist from "./Checklist";
 
 // dados dos responsáveis disponíveis
 interface TaskUser {
@@ -252,6 +253,16 @@ export default function TaskModal({
                     )}
                 </div>
             </form>
+            
+            {/* Checklist da tarefa */}
+            {mode !== "create" && task && (
+                <Checklist
+                    key={task.id}
+                    taskId={task.id}
+                    isView={isView}
+                />
+            )}
+            
         </Modal>
     );
 }
