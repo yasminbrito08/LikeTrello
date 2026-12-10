@@ -3,6 +3,7 @@ import Input from "../../components/ui/input/Input";
 import Button from "../../components/ui/button/Button";
 import type { FormEvent } from "react";
 import { useUserStore } from "../../contexts/AuthContext";
+import { showToast } from "../../contexts/ToastContext";
 import logo from "../../assets/logo.png";
 import { useNavigate } from "react-router";
 
@@ -70,11 +71,12 @@ function Register() {
         {/* const resposta = */}
         await registerUser(dadosCadastro);
 
-        console.log("Cadastro realizado com sucesso");
+        showToast("Cadastro realizado com sucesso!");
         navigate("/login");
 
       } catch (error) {
         console.error("Erro ao cadastrar usuário:", error);
+        showToast("Não foi possível concluir o cadastro.", "error");
       }
     }  
   }

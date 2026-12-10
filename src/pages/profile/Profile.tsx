@@ -7,6 +7,7 @@ import userIcon from "../../Icons/user";
 import Icon from "../../components/ui/icon/icon";
 import lockIcon from "../../Icons/lock";
 import mailIcon from "../../Icons/mail";
+import { showToast } from "../../contexts/ToastContext";
 
 function Profile(){
    const user = useUserStore((s) => s.user)
@@ -27,8 +28,10 @@ function Profile(){
         try{
             await UserService.updateUserInfor(payload, userId);
             updateUser(payload);
+            showToast("Perfil atualizado com sucesso!");
         }catch(err){
             console.log("algo deu errado: ", err)
+            showToast("Não foi possível atualizar o perfil.", "error");
         }
     }
 
@@ -39,8 +42,10 @@ function Profile(){
         }
         try{
             await UserService.updatePassword(payload, userId);
+            showToast("Senha atualizada com sucesso!");
         }catch(err){
             console.log("algo deu errado", err)
+            showToast("Não foi possível atualizar a senha.", "error");
         } finally{
             setNewPassword("")
             setOldPassword("")

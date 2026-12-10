@@ -1,0 +1,236 @@
+.visao-geral {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.visao-geral__descricao {
+  padding: 16px 18px;
+  border: 1px solid #dfe1e6;
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.visao-geral__descricao p {
+  margin: 0;
+  color: #172b4d;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.visao-geral__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px 48px;
+  align-items: flex-start;
+}
+
+.visao-geral__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.visao-geral__meta-rotulo {
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b778c;
+}
+
+.visao-geral__meta-item strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #172b4d;
+}
+
+.visao-geral__status {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.visao-geral__status--ativo {
+  background: #e3fcef;
+  color: #216e4e;
+}
+
+.visao-geral__status--arquivado {
+  background: #f4f5f7;
+  color: #5e6c84;
+}
+
+.visao-geral__membros {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.visao-geral__membros-vazio {
+  font-size: 14px;
+  color: #6b778c;
+}
+
+.visao-geral__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: -8px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #deebff;
+  color: #0747a6;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.visao-geral__avatar:first-child {
+  margin-left: 0;
+}
+
+.visao-geral__avatar--extra {
+  background: #ebecf0;
+  color: #42526e;
+}
+
+.visao-geral__quadros-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.visao-geral__quadros-cabecalho h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #172b4d;
+}
+
+.visao-geral__botao-novo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: #0079ff;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.visao-geral__botao-novo:hover {
+  background: #0066d9;
+}
+
+.visao-geral__botao-novo span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.visao-geral__carregando {
+  margin: 0;
+  color: #6b778c;
+  font-size: 14px;
+}
+
+.visao-geral__quadros-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.visao-geral__quadro,
+.visao-geral__quadro-novo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 88px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.visao-geral__quadro {
+  border: 1px solid #dfe1e6;
+}
+
+.visao-geral__quadro:hover {
+  border-color: #b3d4ff;
+  box-shadow: 0 4px 14px rgba(9, 30, 66, 0.08);
+}
+
+.visao-geral__quadro-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.visao-geral__quadro-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.visao-geral__quadro-info strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: #172b4d;
+}
+
+.visao-geral__quadro-info span {
+  font-size: 13px;
+  color: #6b778c;
+}
+
+.visao-geral__quadro-novo {
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  border: 1.5px dashed #c1c7d0;
+  color: #6b778c;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  background: #fafbfc;
+}
+
+.visao-geral__quadro-novo:hover {
+  border-color: #0079ff;
+  color: #0079ff;
+  background: #f4f9ff;
+}
+
+@media (max-width: 700px) {
+  .visao-geral__meta {
+    gap: 20px;
+  }
+
+  .visao-geral__quadros-cabecalho {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

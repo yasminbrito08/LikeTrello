@@ -9,6 +9,9 @@ import Icon from "../../components/ui/icon/icon";
 import chevronLIcon from "../../Icons/chevronL";
 import Board from "../../components/kanban/Board";
 import ProjectMembers from "../../components/projects/ProjectMembers";
+import ProjectOverview from "../../components/projects/ProjectOverview";
+import { getProject } from "../../services/projectService";
+import type { Project } from "../../types/project";
 
 type AbaProjeto = "visao-geral" | "membros" | "quadros" | "configuracoes";
 
@@ -28,14 +31,45 @@ function Projects() {
   const [abaAtiva, setAbaAtiva] = useState<AbaProjeto>("visao-geral");
   const [nome, setNome] = useState("");
   const [errorNome, setErrorNome] = useState("");
+  const [selectedBoardId, setSelectedBoardId] = useState<string | undefined>();
+  const [detalheProjeto, setDetalheProjeto] = useState<Project | null>(null);
 
-  const projeto = projetos.find((item) => item.id === projectId);
+  const projetoLista = projetos.find((item) => item.id === projectId);
+  const projeto = detalheProjeto
+    ? { ...projetoLista, ...detalheProjeto, archived: detalheProjeto.archived || Boolean(projetoLista?.archived) }
+    : projetoLista;
 
   useEffect(() => {
     if (!projeto) return;
     setNome(projeto.name);
     setErrorNome("");
   }, [projeto]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function carregarDetalhe() {
+      if (!projectId) return;
+
+      try {
+        const data = await getProject(projectId);
+        if (active) setDetalheProjeto(data);
+      } catch {
+        if (active) setDetalheProjeto(null);
+      }
+    }
+
+    carregarDetalhe();
+
+    return () => {
+      active = false;
+    };
+  }, [projectId, projetos]);
+
+  function handleOpenBoard(boardId: string) {
+    setSelectedBoardId(boardId);
+    setAbaAtiva("quadros");
+  }
 
   // Valida e salva as alterações do projeto.
   async function handleSalvarAlteracoes(
@@ -192,11 +226,20 @@ function Projects() {
         </nav>
 
         <div className="projetos__conteudo">
-          {abaAtiva === "visao-geral" && null}
+          {abaAtiva === "visao-geral" && projeto && (
+            <ProjectOverview
+              project={projeto}
+              onOpenMembers={() => setAbaAtiva("membros")}
+              onOpenBoard={handleOpenBoard}
+              onCreateBoard={handleOpenBoard}
+            />
+          )}
           {abaAtiva === "membros" && (
             <ProjectMembers projectId={projectId} />
           )}
-          {abaAtiva === "quadros" && <Board projectId={projectId} />}
+          {abaAtiva === "quadros" && (
+            <Board projectId={projectId} initialBoardId={selectedBoardId} />
+          )}
 
           {abaAtiva === "configuracoes" && (
             <div className="projetos__configuracoes">

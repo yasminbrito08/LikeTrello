@@ -8,6 +8,7 @@ import {
   archiveProject,
   restoreProject,
 } from "../services/projectService";
+import { showToast } from "../contexts/ToastContext";
 
 export function useProjects() {
   // Guarda a lista de projetos que vai ser exibida na tela.
@@ -54,9 +55,11 @@ export function useProjects() {
       await createProject(name);
       await loadProjects();
       setSuccess("Projeto criado com sucesso!");
+      showToast("Projeto criado com sucesso!");
       return true;
     } catch {
       setError("Não foi possível criar um projeto.");
+      showToast("Não foi possível criar um projeto.", "error");
       return false;
     } finally {
       setLoading(false);
@@ -73,9 +76,11 @@ export function useProjects() {
       await updateProject(id, name);
       await loadProjects();
       setSuccess("Projeto atualizado com sucesso!");
+      showToast("Projeto atualizado com sucesso!");
       return true;
     } catch {
       setError("Não foi possível atualizar o projeto.");
+      showToast("Não foi possível atualizar o projeto.", "error");
       return false;
     } finally {
       setLoading(false);
@@ -92,8 +97,10 @@ export function useProjects() {
       await archiveProject(id);
       await loadProjects();
       setSuccess("Projeto arquivado com sucesso!");
+      showToast("Projeto arquivado com sucesso!");
     } catch {
       setError("Não foi possível arquivar o projeto.");
+      showToast("Não foi possível arquivar o projeto.", "error");
     } finally {
       setLoading(false);
     }
@@ -109,8 +116,10 @@ export function useProjects() {
       await restoreProject(id);
       await loadProjects();
       setSuccess("Projeto restaurado com sucesso!");
+      showToast("Projeto restaurado com sucesso!");
     } catch {
       setError("Não foi possível restaurar o projeto.");
+      showToast("Não foi possível restaurar o projeto.", "error");
     } finally {
       setLoading(false);
     }

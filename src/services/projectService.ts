@@ -1,30 +1,47 @@
 import type { Project } from "../types/project";
 import { httpService } from "./httpService";
 
+function mapProject(project: Record<string, unknown>, archived: boolean): Project {
+  const description =
+    typeof project.description === "string" ? project.description.trim() : undefined;
+
+  return {
+    id: String(project.id ?? project.projectId ?? ""),
+    name: String(project.name ?? ""),
+    taskCount: 0,
+    ...(description ? { description } : {}),
+    ...(typeof project.createdAt === "string" ? { createdAt: project.createdAt } : {}),
+    archived:
+      archived ||
+      project.archived === true ||
+      project.archivedAt != null,
+  };
+}
+
 class ProjectService extends httpService {
 
   // Busca os projetos ativos
   async getProjects(): Promise<Project[]> {
     const response = await this.axios.get("/projects");
 
-    return response.data.map((project: any) => ({
-      id: project.id,
-      name: project.name,
-      taskCount: 0,
-      archived: false,
-    }));
+    return response.data.map((project: Record<string, unknown>) =>
+      mapProject(project, false),
+    );
   }
 
   // Busca os projetos arquivados
   async getArchivedProjects(): Promise<Project[]> {
     const response = await this.axios.get("/projects/archived");
 
-    return response.data.map((project: any) => ({
-      id: project.id,
-      name: project.name,
-      taskCount: 0,
-      archived: true,
-    }));
+    return response.data.map((project: Record<string, unknown>) =>
+      mapProject(project, true),
+    );
+  }
+
+  // Busca um projeto específico quando o endpoint estiver disponível
+  async getProject(id: string): Promise<Project> {
+    const response = await this.axios.get(`/projects/${id}`);
+    return mapProject(response.data as Record<string, unknown>, false);
   }
 
   // Cria um projeto enviando apenas o nome
@@ -48,12 +65,13 @@ class ProjectService extends httpService {
   }
 }
 
-// Instancia o serviço para utilizar as operações
 const projectService = new ProjectService();
 
 export const getProjects = () => projectService.getProjects();
 export const getArchivedProjects = () => projectService.getArchivedProjects();
+export const getProject = (id: string) => projectService.getProject(id);
 export const createProject = (name: string) => projectService.createProject(name);
-export const updateProject = (id: string, name: string) => projectService.updateProject(id, name);
+export const updateProject = (id: string, name: string) =>
+  projectService.updateProject(id, name);
 export const archiveProject = (id: string) => projectService.archiveProject(id);
 export const restoreProject = (id: string) => projectService.restoreProject(id);

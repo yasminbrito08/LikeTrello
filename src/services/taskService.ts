@@ -78,7 +78,7 @@ export const reorderTask = (id: string, newPosition: number) =>
 export const moveTaskToColumn = (id: string, taskGroupId: string) =>
     taskService.moveTaskToColumn(id, taskGroupId);
 
-/** Move entre colunas e/ou reordena na posição desejada */
+// Move entre colunas ou reordena na posição desejada
 export const moveTask = async (
     id: string,
     taskGroupId: string,

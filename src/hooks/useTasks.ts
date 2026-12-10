@@ -6,6 +6,7 @@ import {
     activateTask,
     moveTask as moveTaskService,
 } from "../services/taskService";
+import { showToast } from "../contexts/ToastContext";
 
 
 interface TaskData {
@@ -35,6 +36,7 @@ export function useTasks(refreshColumns: () => Promise<void>) {
         });
 
         await refreshColumns();
+        showToast("Tarefa criada com sucesso!");
     }, [refreshColumns]);
 
     // Edita uma tarefa
@@ -48,6 +50,7 @@ export function useTasks(refreshColumns: () => Promise<void>) {
         });
 
         await refreshColumns();
+        showToast("Tarefa atualizada com sucesso!");
     }, [refreshColumns]);
 
     // Move entre colunas ou reordena dentro da coluna
@@ -67,18 +70,22 @@ export function useTasks(refreshColumns: () => Promise<void>) {
         if (!options?.skipRefresh) {
             await refreshColumns();
         }
+
+        showToast("Tarefa movida com sucesso!");
     }, [refreshColumns]);
 
     // Arquiva uma tarefa
     const archiveTaskById = useCallback(async (id: string) => {
         await archiveTask(id);
         await refreshColumns();
+        showToast("Tarefa arquivada com sucesso!");
     }, [refreshColumns]);
 
     // Restaura uma tarefa arquivada
     const restoreTaskById = useCallback(async (id: string) => {
         await activateTask(id);
         await refreshColumns();
+        showToast("Tarefa restaurada com sucesso!");
     }, [refreshColumns]);
 
     return {

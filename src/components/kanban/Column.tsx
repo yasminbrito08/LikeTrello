@@ -10,6 +10,7 @@ import "./Column.css";
 
 interface ColumnProps {
     column: ColumnType;
+    columns: { id: string; name: string }[];
     users: { id: string; name: string }[];
     onEdit: () => void;
     onArchive: () => void;
@@ -23,7 +24,13 @@ function withSequentialPositions(list: task[]) {
     return list.map((item, index) => ({ ...item, position: index }));
 }
 
-export default function Column({ column, users, onEdit, onArchive }: ColumnProps) {
+export default function Column({
+    column,
+    columns,
+    users,
+    onEdit,
+    onArchive,
+}: ColumnProps) {
     const [tasks, setTasks] = useState<task[]>([]);
     const [loadingTasks, setLoadingTasks] = useState(true);
     const [taskError, setTaskError] = useState("");
@@ -328,6 +335,7 @@ export default function Column({ column, users, onEdit, onArchive }: ColumnProps
                             columnId={column.id}
                             index={index}
                             archived={showArchived}
+                            columns={columns}
                             users={users}
                             onEdit={() => openEditModal(taskItem)}
                             onArchive={() => handleArchiveTask(taskItem.id)}

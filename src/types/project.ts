@@ -4,5 +4,6 @@ export interface Project {
   name: string;
   taskCount: number;
   description?: string;
+  createdAt?: string;
   archived: boolean;
 }

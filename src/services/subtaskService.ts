@@ -5,10 +5,10 @@ class SubtaskService extends httpService {
   // Busca as subtarefas de uma tarefa
   async getSubtasks(taskId: string): Promise<Subtask[]> {
     const response = await this.axios.get<Subtask[]>(
-      `/subtasks/task/${taskId}`,
+      `/subtasks/task-groups/${taskId}`,
     );
 
-    return response.data;
+    return Array.isArray(response.data) ? response.data : [];
   }
 
   // Cria uma nova subtarefa
@@ -20,10 +20,8 @@ class SubtaskService extends httpService {
 
   // Edita a descrição de uma subtarefa
   async updateSubtask(id: string, description: string): Promise<void> {
-    await this.axios.patch(`/subtasks/${id}/texto`, null, {
-      params: {
-        texto: description,
-      },
+    await this.axios.patch(`/subtasks/${id}/description`, {
+      description,
     });
   }
 
@@ -41,16 +39,16 @@ class SubtaskService extends httpService {
 const subtaskService = new SubtaskService();
 
 export const getSubtasks = (taskId: string) =>
-    subtaskService.getSubtasks(taskId);
+  subtaskService.getSubtasks(taskId);
 
 export const createSubtask = (dados: CreateSubtask) =>
-    subtaskService.createSubtask(dados);
+  subtaskService.createSubtask(dados);
 
 export const updateSubtask = (id: string, description: string) =>
-    subtaskService.updateSubtask(id, description);
+  subtaskService.updateSubtask(id, description);
 
 export const toggleSubtask = (id: string) =>
-    subtaskService.toggleSubtask(id);
+  subtaskService.toggleSubtask(id);
 
-export const deleteSubtask = (id: string) => 
+export const deleteSubtask = (id: string) =>
   subtaskService.deleteSubtask(id);

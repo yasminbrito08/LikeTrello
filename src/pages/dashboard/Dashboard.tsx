@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useProjects } from "../../hooks/useProjects";
+import { useDashboardStats } from "../../hooks/useDashboardStats";
 import type { Project } from "../../types/project";
 import Button from "../../components/ui/button/Button";
 import Input from "../../components/ui/input/Input";
 import Modal from "../../components/ui/modal/Modal";
 import Icon from "../../components/ui/icon/icon";
+import DashboardStats from "../../components/dashboard/DashboardStats";
 import searchIcon from "../../Icons/search";
 import plusIcon from "../../Icons/plus";
 import pencilIcon from "../../Icons/pencil";
@@ -35,6 +37,8 @@ function Dashboard() {
     handleArchiveProject: arquivarProjeto,
     handleRestoreProject: restaurarProjeto,
   } = useProjects();
+
+  const { stats, loading: loadingStats } = useDashboardStats(projects);
 
   // Guarda o texto digitado no campo de pesquisa.
   const [pesquisa, setPesquisa] = useState("");
@@ -315,6 +319,10 @@ function Dashboard() {
             )}
           </div>
         )}
+
+      {!loading && !error && (
+        <DashboardStats stats={stats} loading={loadingStats} />
+      )}
 
       <Modal
         aberto={modalAberto}

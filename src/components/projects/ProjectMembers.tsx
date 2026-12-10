@@ -13,6 +13,7 @@ import {
   searchUsers,
   type UserSummary,
 } from "../../services/userSearchService";
+import { showToast } from "../../contexts/ToastContext";
 
 interface ProjectMembersProps {
   projectId: string;
@@ -98,12 +99,13 @@ function ProjectMembers({ projectId }: ProjectMembersProps) {
         role: "MEMBER",
       });
 
-      setMessage(`${user.username} foi adicionado ao projeto.`);
+      showToast(`${user.username} foi adicionado ao projeto.`);
       setUsers((current) => current.filter((item) => item.id !== user.id));
 
       await loadMembers();
     } catch {
       setError("Não foi possível adicionar esse participante.");
+      showToast("Não foi possível adicionar esse participante.", "error");
     }
   }
 
@@ -115,12 +117,13 @@ function ProjectMembers({ projectId }: ProjectMembersProps) {
 
       await updateProjectMemberRole(projectId, member.userId, role);
 
-      setMessage(`Função de ${member.username} atualizada.`);
+      showToast(`Função de ${member.username} atualizada.`);
       setOpenMenu(null);
 
       await loadMembers();
     } catch {
       setError("Não foi possível alterar a função desse participante.");
+      showToast("Não foi possível alterar a função desse participante.", "error");
     }
   }
 
@@ -138,12 +141,13 @@ function ProjectMembers({ projectId }: ProjectMembersProps) {
 
       await removeProjectMember(projectId, member.userId);
 
-      setMessage(`${member.username} foi removido do projeto.`);
+      showToast(`${member.username} foi removido do projeto.`);
       setOpenMenu(null);
 
       await loadMembers();
     } catch {
       setError("Não foi possível remover esse participante.");
+      showToast("Não foi possível remover esse participante.", "error");
     }
   }
 

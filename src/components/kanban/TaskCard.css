@@ -1,4 +1,5 @@
 .kanban-task-card {
+    position: relative;
     background-color: #ffffff;
     border: 1px solid #e0e0e0;
     border-radius: 8px;
@@ -7,10 +8,112 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
+.kanban-task-card__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
 .kanban-task-card h4 {
-    margin: 0 0 10px;
+    margin: 0;
     color: #172b4d;
     font-size: 15px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.kanban-task-menu {
+    display: none;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.kanban-task-menu__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.kanban-task-menu__toggle:hover,
+.kanban-task-menu__toggle[aria-expanded="true"] {
+    background: #f1f5f9;
+    color: #172b4d;
+}
+
+.kanban-task-menu__dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 20;
+    min-width: 180px;
+    padding: 6px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+.kanban-task-menu__dropdown button {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #172b4d;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.kanban-task-menu__dropdown button:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.kanban-task-menu__dropdown button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.kanban-task-menu__back {
+    margin-bottom: 4px;
+    color: #64748b !important;
+    font-size: 13px !important;
+}
+
+.kanban-task-menu__empty,
+.kanban-task-menu__error {
+    margin: 6px 8px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.kanban-task-menu__empty {
+    color: #64748b;
+}
+
+.kanban-task-menu__error {
+    color: #b91c1c;
+}
+
+@media (max-width: 768px) {
+    .kanban-task-menu {
+        display: block;
+    }
 }
 
 .kanban-task-priority {

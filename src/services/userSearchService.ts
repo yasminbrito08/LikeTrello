@@ -13,11 +13,11 @@ class UserSearchService extends httpService {
 
   // Busca usuários pelo nome ou outro termo informado
   async searchUsers(query: string): Promise<UserSummary[]> {
-    const response = await this.axios.get("/users", {
+    const response = await this.axios.get<UserSummary[]>("/users", {
       params: { query },
     });
 
-    return response.data;
+    return Array.isArray(response.data) ? response.data : [];
   }
 }
 

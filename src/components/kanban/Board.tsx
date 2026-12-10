@@ -13,14 +13,16 @@ import { createBoard, updateBoard } from "../../services/boardService";
 import type { Board as BoardType } from "../../types/board";
 import { TaskDragProvider } from "./TaskDragContext";
 import { getProjectMembers } from "../../services/projectMemberService";
+import { showToast } from "../../contexts/ToastContext";
 
 interface boardProps {
   projectId: string;
+  initialBoardId?: string;
 }
 
-export default function Board({ projectId }: boardProps) {
+export default function Board({ projectId, initialBoardId }: boardProps) {
   const { boards, loading, error, refreshBoards } = useBoards(projectId);
-  const [selectedBoardId, setSelectedBoardId] = useState("");
+  const [selectedBoardId, setSelectedBoardId] = useState(initialBoardId ?? "");
   const [isCreateBoardModalOpen, setIsCreateBoardModalOpen] = useState(false);
   const [creatingBoard, setCreatingBoard] = useState(false);
   const [boardError, setBoardError] = useState("");
@@ -65,6 +67,13 @@ export default function Board({ projectId }: boardProps) {
   useEffect(() => {
     setHeaderContainer(document.getElementById("kanban-board-controls"));
   }, []);
+
+  // Mantém o quadro selecionado alinhado com a visão geral.
+  useEffect(() => {
+    if (initialBoardId) {
+      setSelectedBoardId(initialBoardId);
+    }
+  }, [initialBoardId]);
 
   // Fecha o menu do quadro ao clicar fora dele.
   useEffect(() => {
@@ -117,8 +126,10 @@ export default function Board({ projectId }: boardProps) {
       // Seleciona o quadro recém-criado.
       setSelectedBoardId(newBoard.id);
       setIsCreateBoardModalOpen(false);
+      showToast("Quadro criado com sucesso!");
     } catch {
       setBoardError("Não foi possível criar o quadro.");
+      showToast("Não foi possível criar o quadro.", "error");
       throw new Error("Erro ao criar quadro.");
     } finally {
       setCreatingBoard(false);
@@ -132,6 +143,7 @@ export default function Board({ projectId }: boardProps) {
 
     refreshBoards();
     setEditingBoard(null);
+    showToast("Quadro atualizado com sucesso!");
   }
 
   if (loading) {
@@ -352,6 +364,10 @@ function BoardColumns({ boardId, users }: BoardColumnsProps) {
           <Column
             key={column.id}
             column={column}
+            columns={orderedColumns.map((item) => ({
+              id: item.id,
+              name: item.name,
+            }))}
             users={users}
             onEdit={() => setEditingColumn(column)}
             onArchive={() => handleArchiveColumn(column)}

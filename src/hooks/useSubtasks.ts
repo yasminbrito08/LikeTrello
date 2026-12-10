@@ -7,6 +7,7 @@ import {
     toggleSubtask as toggleSubtaskService,
     deleteSubtask as deleteSubtaskService
 } from "../services/subtaskService";
+import { showToast } from "../contexts/ToastContext";
 
 export function useSubtasks(taskId: string) {
     const [subtasks, setSubtasks] = useState<Subtask[]>([]);
@@ -26,7 +27,7 @@ export function useSubtasks(taskId: string) {
                 const data = await getSubtasks(taskId);
 
                 if (active) {
-                    setSubtasks(data);
+                    setSubtasks(Array.isArray(data) ? data : []);
                 }
             } catch {
                 if (active) {
@@ -49,7 +50,7 @@ export function useSubtasks(taskId: string) {
     // Atualiza a lista de subtarefas
     async function refreshSubtasks() {
         const data = await getSubtasks(taskId);
-        setSubtasks(data);
+        setSubtasks(Array.isArray(data) ? data : []);
     }
 
     // Cria uma nova subtarefa
@@ -66,24 +67,28 @@ export function useSubtasks(taskId: string) {
         });
 
         await refreshSubtasks();
+        showToast("Item do checklist adicionado!");
     }
 
     // Edita a descrição de uma subtarefa
     async function editSubtask(id: string, description: string) {
         await updateSubtask(id, description);
         await refreshSubtasks();
+        showToast("Item do checklist atualizado!");
     }
 
     // Marca ou desmarca uma subtarefa como concluída
     async function toggleSubtask(id: string) {
         await toggleSubtaskService(id);
         await refreshSubtasks();
+        showToast("Checklist atualizado!");
     }
 
     // Exclui uma subtarefa
     async function deleteSubtask(id: string) {
         await deleteSubtaskService(id);
         await refreshSubtasks();
+        showToast("Item do checklist removido!");
     }
 
     return {

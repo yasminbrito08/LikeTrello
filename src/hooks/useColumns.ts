@@ -6,6 +6,7 @@ import {
   updateColumn,
   archiveColumn as archiveColumnservice,
 } from "../services/columnService";
+import { showToast } from "../contexts/ToastContext";
 
 export function useColumns(boardId: string) {
   const [columns, setColumns] = useState<Column[]>([]);
@@ -60,18 +61,21 @@ export function useColumns(boardId: string) {
 
     await createColumn(name, position, boardId);
     await refreshColumns();
+    showToast("Coluna criada com sucesso!");
   }
 
   //Editar o nome de uma coluna
   async function editColumn(id: string, name: string) {
     await updateColumn(id, name);
     await refreshColumns();
+    showToast("Coluna atualizada com sucesso!");
   }
 
   // Arquivar uma coluna
   async function archiveColumn(id: string) {
     await archiveColumnservice(id);
     await refreshColumns();
+    showToast("Coluna arquivada com sucesso!");
   }
 
   return { columns, loading, error, refreshColumns, addColumn, editColumn, archiveColumn };
